@@ -1,0 +1,123 @@
+version: 1
+rules:
+  - id: ssh-root-login
+    title: Root SSH login
+    kind: ssh
+    severity: high
+    confidence: 95
+    mitre: [T1078]
+    conditions:
+      - {field: action, equals: accepted}
+      - {field: username, equals: root}
+    suppress: 5m
+  - id: ssh-brute-force
+    title: Repeated SSH authentication failures
+    kind: ssh
+    severity: high
+    confidence: 90
+    mitre: [T1110]
+    conditions:
+      - {field: action, equals: failed}
+    threshold: {count: 6, within: 2m, group_by: source_ip}
+    suppress: 10m
+  - id: exec-temporary-directory
+    title: Executable launched from a temporary directory
+    kind: process.exec
+    severity: high
+    confidence: 85
+    mitre: [T1204, T1059]
+    conditions:
+      - {field: action, equals: exec}
+      - {field: executable, regex: "^/(tmp|dev/shm|var/tmp)/"}
+    suppress: 5m
+  - id: exec-deleted-binary
+    title: Process running from a deleted executable
+    kind: process.exec
+    severity: high
+    confidence: 90
+    mitre: [T1070.004]
+    conditions:
+      - {field: action, equals: exec}
+      - {field: deleted, equals: "true"}
+    suppress: 5m
+  - id: reverse-shell-tool
+    title: Possible reverse shell or tunnel utility
+    kind: process.exec
+    severity: critical
+    confidence: 82
+    mitre: [T1059, T1572]
+    conditions:
+      - {field: action, equals: exec}
+      - {field: executable, regex: "(^|/)(nc|ncat|socat|chisel|frpc)$"}
+    suppress: 10m
+  - id: persistence-command
+    title: Persistence mechanism modified
+    kind: process.exec
+    severity: medium
+    confidence: 65
+    mitre: [T1053.003, T1543.002]
+    conditions:
+      - {field: action, equals: exec}
+      - {field: command, regex: "(crontab|systemctl\\s+(enable|edit)|/etc/cron|authorized_keys)"}
+    suppress: 10m
+  - id: defense-evasion
+    title: Security logging or OpsLens may be disabled
+    kind: process.exec
+    severity: critical
+    confidence: 90
+    mitre: [T1562.001]
+    conditions:
+      - {field: action, equals: exec}
+      - {field: command, regex: "(systemctl|service).*(stop|disable).*(opslens|auditd|rsyslog|systemd-journald)"}
+    suppress: 10m
+  - id: ssh-tunnel
+    title: SSH port forwarding or tunnel
+    kind: process.exec
+    severity: medium
+    confidence: 75
+    mitre: [T1572]
+    conditions:
+      - {field: action, equals: exec}
+      - {field: command, regex: "(^|[[:space:]])ssh[[:space:]].*(-R|-L|-D)[[:space:]]"}
+    suppress: 10m
+  - id: unusual-outbound-port
+    title: Outbound connection to an unusual service port
+    kind: network
+    severity: low
+    confidence: 45
+    mitre: [T1043]
+    conditions:
+      - {field: port, one_of: ["4444", "5555", "6667", "1337", "31337"]}
+    suppress: 30m
+  - id: miner-command-line
+    title: Possible cryptocurrency miner
+    kind: process.exec
+    severity: critical
+    confidence: 88
+    mitre: [T1496]
+    conditions:
+      - {field: action, equals: exec}
+      - {field: command, regex: "(stratum\\+tcp|xmrig|monero|nanopool|minergate)"}
+    suppress: 30m
+  - id: network-daemon-shell
+    title: Shell spawned by a network-facing service
+    kind: process.exec
+    severity: critical
+    confidence: 86
+    mitre: [T1059, T1505.003]
+    conditions:
+      - {field: action, equals: exec}
+      - {field: executable, regex: "(^|/)(sh|bash|dash|zsh)$"}
+      - {field: parent_executable, regex: "(^|/)(nginx|apache2|httpd|php-fpm|mysqld|postgres)$"}
+    suppress: 10m
+  - id: rapid-system-enumeration
+    title: Rapid Linux system enumeration
+    kind: process.exec
+    severity: medium
+    confidence: 68
+    mitre: [T1082, T1057, T1087]
+    conditions:
+      - {field: action, equals: exec}
+      - {field: executable, regex: "(^|/)(uname|hostname|ifconfig|ip|lsblk|mount|ps|whoami|id)$"}
+    threshold: {count: 6, within: 90s, group_by: username}
+    suppress: 15m

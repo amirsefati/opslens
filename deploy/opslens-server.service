@@ -1,0 +1,29 @@
+[Unit]
+Description=OpsLens central security collector
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=opslens
+Group=opslens
+StateDirectory=opslens
+StateDirectoryMode=0700
+Environment=OPSLENS_LISTEN=127.0.0.1:8443
+EnvironmentFile=-/etc/opslens/server.env
+ExecStart=/usr/local/bin/opslens-server --listen=${OPSLENS_LISTEN} --data-dir=/var/lib/opslens --db=/var/lib/opslens/opslens.db --retention=720h --notifier=log
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/opslens
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

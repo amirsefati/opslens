@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>OpsLens · Server security</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">O</span><div><strong>OpsLens</strong><small>SERVER SECURITY</small></div></div>
+    <nav aria-label="Main navigation">
+      <button class="nav active" data-page="overview"><span>◫</span>Overview</button>
+      <button class="nav" data-page="hosts"><span>▣</span>Hosts</button>
+      <button class="nav" data-page="ssh"><span>⌁</span>SSH Activity</button>
+      <button class="nav" data-page="network"><span>⌬</span>Outbound Network</button>
+      <button class="nav" data-page="processes"><span>›_</span>Processes</button>
+      <button class="nav" data-page="detections"><span>△</span>Detections <b id="alert-count" class="badge">0</b></button>
+      <button class="nav" data-page="settings"><span>⚙</span>Settings</button>
+    </nav>
+    <div class="sidebar-foot"><span id="live-dot" class="dot"></span><span id="live-state">Connecting…</span><small>Live event stream</small></div>
+  </aside>
+  <main>
+    <header><div><p class="eyebrow">CENTRAL COLLECTOR</p><h1 id="page-title">Security overview</h1></div><div class="header-tools"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Filter current view"></label><button id="refresh" class="icon-btn" title="Refresh">↻</button></div></header>
+
+    <section id="page-overview" class="page active">
+      <div class="notice"><strong>Observe-only mode</strong><span>OpsLens reports suspicious activity but never blocks traffic or terminates processes.</span></div>
+      <div class="metrics">
+        <article><small>MONITORED HOSTS</small><strong id="metric-hosts">—</strong><span>enrolled agents</span></article>
+        <article><small>EVENTS · 24 HOURS</small><strong id="metric-events">—</strong><span>verified records</span></article>
+        <article class="danger"><small>OPEN DETECTIONS</small><strong id="metric-detections">—</strong><span>need review</span></article>
+        <article><small>SSH FAILURES · 24 HOURS</small><strong id="metric-ssh">—</strong><span>authentication failures</span></article>
+      </div>
+      <div class="grid-2"><article class="panel"><div class="panel-title"><div><p class="eyebrow">RECENT SIGNALS</p><h2>Live security feed</h2></div><span class="live-pill">● LIVE</span></div><div id="live-feed" class="feed empty">Waiting for verified events…</div></article><article class="panel"><div class="panel-title"><div><p class="eyebrow">FLEET</p><h2>Agent health</h2></div></div><div id="host-health" class="stack empty">No enrolled hosts</div></article></div>
+    </section>
+
+    <section id="page-hosts" class="page"><div class="section-head"><p>Agent status, integrity chain and last sequence received.</p></div><div class="table-wrap"><table><thead><tr><th>Host</th><th>Status</th><th>Last seen</th><th>Sequence</th><th>Integrity</th></tr></thead><tbody id="hosts-body"></tbody></table></div></section>
+    <section id="page-ssh" class="page"><div class="section-head"><p>Successful and failed SSH authentication and session activity.</p></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Host</th><th>Action</th><th>User</th><th>Source</th><th>Method</th></tr></thead><tbody id="ssh-body"></tbody></table></div></section>
+    <section id="page-network" class="page"><div class="section-head"><p>Outbound connection metadata only. Payload and TLS contents are never collected.</p></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Process</th><th>Protocol</th><th>Destination</th><th>Domain</th><th>Traffic</th></tr></thead><tbody id="network-body"></tbody></table></div></section>
+    <section id="page-processes" class="page"><div class="section-head"><p>Process execution history with parent, identity and executable hash.</p></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Process</th><th>PID / PPID</th><th>User</th><th>Command</th><th>SHA-256</th></tr></thead><tbody id="processes-body"></tbody></table></div></section>
+    <section id="page-detections" class="page"><div class="section-head"><p>Behavioral alerts mapped to MITRE ATT&amp;CK. OpsLens is not an antivirus.</p><select id="severity-filter"><option value="">All severities</option><option>critical</option><option>high</option><option>medium</option><option>low</option></select></div><div id="detections-list" class="detection-list"></div></section>
+    <section id="page-settings" class="page"><div class="grid-2"><article class="panel"><p class="eyebrow">IP IDENTITY</p><h2>Name a source address</h2><form id="identity-form"><label>IP address<input required name="ip" placeholder="203.0.113.10"></label><label>Alias<input required name="alias" placeholder="Amir · Office VPN"></label><label>Owner<input name="owner" placeholder="Infrastructure"></label><label>Description<textarea name="description" rows="3"></textarea></label><label class="check"><input type="checkbox" name="trusted"> Mark as trusted</label><button class="primary" type="submit">Save identity</button><output id="identity-result"></output></form></article><article class="panel"><p class="eyebrow">KNOWN ADDRESSES</p><h2>IP identities</h2><div id="identity-list" class="stack empty">No named addresses</div></article></div></section>
+  </main>
+  <div id="toast" role="status"></div>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
+

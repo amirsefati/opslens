@@ -1,0 +1,11 @@
+{
+  "server_url": "https://10.8.0.1:8443",
+  "enrollment_token": "PASTE_ONE_TIME_TOKEN_HERE",
+  "host_name": "web-01",
+  "state_dir": "/var/lib/opslens",
+  "ca_cert": "/etc/opslens/ca.crt",
+  "batch_size": 250,
+  "spool_max_bytes": 1073741824,
+  "redact_patterns": []
+}
+
